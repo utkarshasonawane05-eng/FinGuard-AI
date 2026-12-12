@@ -1,0 +1,531 @@
+
+{% extends "base.html" %}
+
+{% block title %}FinGuard AI | Reports{% endblock %}
+
+{% block page_title %}Model Analytics & Reports{% endblock %}
+
+{% block content %}
+
+<h2 class="section-title">
+    Machine Learning Performance
+</h2>
+
+<p class="text-muted" style="margin-bottom: 25px;">
+    Compare fraud detection models and explore
+    machine learning evaluation results.
+</p>
+
+<!-- Model Overview -->
+
+<section class="feature-grid">
+
+    <div class="feature-card">
+        <i class="fa-solid fa-chart-line"></i>
+        <h3>Logistic Regression</h3>
+        <p>
+            A baseline classification algorithm
+            for detecting fraudulent transactions.
+        </p>
+    </div>
+
+    <div class="feature-card">
+        <i class="fa-solid fa-diagram-project"></i>
+        <h3>Random Forest</h3>
+        <p>
+            An ensemble learning algorithm
+            using multiple decision trees.
+        </p>
+    </div>
+
+    <div class="feature-card">
+        <i class="fa-solid fa-brain"></i>
+        <h3>XGBoost</h3>
+        <p>
+            An advanced gradient boosting
+            algorithm for classification.
+        </p>
+    </div>
+
+</section>
+
+
+<!-- Model Comparison -->
+
+<h2 class="section-title">
+    Baseline Model Comparison
+</h2>
+
+<section class="panel">
+
+    <p id="reportError"
+       class="text-danger"
+       style="margin-bottom: 15px;">
+    </p>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Model</th>
+                    <th>Accuracy</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1 Score</th>
+                    <th>ROC AUC</th>
+                    <th>Average Precision</th>
+                </tr>
+            </thead>
+
+            <tbody id="modelTable">
+
+                <tr>
+                    <td colspan="7">
+                        Loading model performance...
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- Interactive Comparison Chart -->
+
+<section class="chart-card"
+         style="margin-top: 25px;">
+
+    <h3>Model Performance Comparison</h3>
+
+    <div class="chart-container"
+         style="height: 380px;">
+
+        <canvas id="modelChart"></canvas>
+
+    </div>
+
+</section>
+
+
+<!-- Evaluation Visualizations -->
+
+<h2 class="section-title">
+    Final Model Evaluation
+</h2>
+
+<section class="chart-grid">
+
+    <div class="chart-card">
+
+        <h3>Confusion Matrix</h3>
+
+        <img
+            src="/api/visualizations/confusion_matrix.png"
+            alt="Confusion Matrix"
+            loading="lazy"
+            style="width: 100%; border-radius: 8px;">
+
+        <p class="text-muted"
+           style="margin-top: 15px;">
+            Shows correct and incorrect classifications
+            of legitimate and fraudulent transactions.
+        </p>
+
+    </div>
+
+    <div class="chart-card">
+
+        <h3>ROC Curve</h3>
+
+        <img
+            src="/api/visualizations/roc_curve.png"
+            alt="ROC Curve"
+            loading="lazy"
+            style="width: 100%; border-radius: 8px;">
+
+        <p class="text-muted"
+           style="margin-top: 15px;">
+            Evaluates the ability of the model
+            to distinguish between transaction classes.
+        </p>
+
+    </div>
+
+    <div class="chart-card">
+
+        <h3>Precision-Recall Curve</h3>
+
+        <img
+            src="/api/visualizations/precision_recall_curve.png"
+            alt="Precision Recall Curve"
+            loading="lazy"
+            style="width: 100%; border-radius: 8px;">
+
+        <p class="text-muted"
+           style="margin-top: 15px;">
+            Evaluates fraud detection performance
+            on an imbalanced dataset.
+        </p>
+
+    </div>
+
+    <div class="chart-card">
+
+        <h3>Baseline Model Comparison</h3>
+
+        <img
+            src="/api/visualizations/model_comparison.png"
+            alt="Model Comparison"
+            loading="lazy"
+            style="width: 100%; border-radius: 8px;">
+
+        <p class="text-muted"
+           style="margin-top: 15px;">
+            Compares the evaluation metrics
+            of multiple machine learning algorithms.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- Advanced Machine Learning -->
+
+<h2 class="section-title">
+    Machine Learning Techniques
+</h2>
+
+<section class="feature-grid">
+
+    <div class="feature-card">
+        <i class="fa-solid fa-scale-balanced"></i>
+        <h3>SMOTE</h3>
+        <p>
+            Handles class imbalance by generating
+            synthetic minority-class training samples.
+        </p>
+    </div>
+
+    <div class="feature-card">
+        <i class="fa-solid fa-sliders"></i>
+        <h3>Hyperparameter Tuning</h3>
+        <p>
+            Searches for better model configurations
+            using RandomizedSearchCV.
+        </p>
+    </div>
+
+    <div class="feature-card">
+        <i class="fa-solid fa-code-branch"></i>
+        <h3>Cross-Validation</h3>
+        <p>
+            Evaluates model performance across
+            multiple training and validation folds.
+        </p>
+    </div>
+
+</section>
+
+
+<!-- Downloadable Reports -->
+
+<h2 class="section-title">
+    Download Reports
+</h2>
+
+<section class="panel">
+
+    <h3>Export Analytics Data</h3>
+
+    <div class="hero-buttons">
+
+        <a href="/api/download-report"
+           class="btn btn-primary">
+
+            <i class="fa-solid fa-download"></i>
+            Transaction History
+
+        </a>
+
+        <a href="/api/reports/model_comparison.csv"
+           class="btn btn-secondary">
+
+            Model Comparison CSV
+
+        </a>
+
+        <a href="/api/reports/classification_report.csv"
+           class="btn btn-secondary">
+
+            Classification Report
+
+        </a>
+
+        <a href="/api/reports/tuning_results.csv"
+           class="btn btn-secondary">
+
+            Hyperparameter Tuning Results
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+let modelChart;
+
+
+// Format evaluation metrics
+
+function formatMetric(value) {
+
+    if (value === undefined ||
+        value === null ||
+        value === "") {
+
+        return "N/A";
+
+    }
+
+    const number = Number(value);
+
+    return Number.isFinite(number)
+        ? number.toFixed(4)
+        : "N/A";
+
+}
+
+
+// Load machine learning reports
+
+async function loadModelReports() {
+
+    const errorBox =
+        document.getElementById("reportError");
+
+    try {
+
+        const models =
+            await fetchAPI("/api/model-performance");
+
+        displayModelTable(models);
+
+        if (typeof Chart !== "undefined") {
+
+            createModelChart(models);
+
+        } else {
+
+            errorBox.textContent =
+                "Chart.js unavailable. Check internet connection.";
+
+        }
+
+    } catch (error) {
+
+        errorBox.textContent =
+            "Unable to load model performance reports.";
+
+        console.error(error);
+
+    }
+
+}
+
+
+// Display model comparison table
+
+function displayModelTable(models) {
+
+    const table =
+        document.getElementById("modelTable");
+
+    table.replaceChildren();
+
+    if (models.length === 0) {
+
+        const row = table.insertRow();
+
+        const cell = row.insertCell();
+
+        cell.colSpan = 7;
+
+        cell.textContent =
+            "No model reports available.";
+
+        return;
+
+    }
+
+    models.forEach(model => {
+
+        const row = table.insertRow();
+
+        const values = [
+
+            model["Model"],
+
+            formatMetric(model["Accuracy"]),
+
+            formatMetric(model["Precision"]),
+
+            formatMetric(model["Recall"]),
+
+            formatMetric(model["F1 Score"]),
+
+            formatMetric(model["ROC AUC"]),
+
+            formatMetric(model["Average Precision"])
+
+        ];
+
+        values.forEach(value => {
+
+            row.insertCell().textContent = value;
+
+        });
+
+    });
+
+}
+
+
+// Create interactive comparison chart
+
+function createModelChart(models) {
+
+    if (modelChart) {
+
+        modelChart.destroy();
+
+    }
+
+    const metrics = [
+
+        {
+            name: "Precision",
+            color: "#14b8a6"
+        },
+
+        {
+            name: "Recall",
+            color: "#3b82f6"
+        },
+
+        {
+            name: "F1 Score",
+            color: "#a855f7"
+        },
+
+        {
+            name: "Average Precision",
+            color: "#f59e0b"
+        }
+
+    ];
+
+    modelChart = new Chart(
+
+        document.getElementById("modelChart"),
+
+        {
+
+            type: "bar",
+
+            data: {
+
+                labels: models.map(
+                    model => model["Model"]
+                ),
+
+                datasets: metrics.map(metric => ({
+
+                    label: metric.name,
+
+                    data: models.map(model => {
+
+                        const value = model[metric.name];
+
+                        return value == null
+                            ? null
+                            : Number(value);
+
+                    }),
+
+                    backgroundColor: metric.color,
+
+                    borderRadius: 5
+
+                }))
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        max: 1,
+
+                        title: {
+
+                            display: true,
+
+                            text: "Performance Score"
+
+                        }
+
+                    }
+
+                },
+
+                plugins: {
+
+                    legend: {
+
+                        position: "bottom"
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    );
+
+}
+
+
+// Initialize reports page
+
+document.addEventListener(
+    "DOMContentLoaded",
+    loadModelReports
+);
+
+</script>
+
+{% endblock %}

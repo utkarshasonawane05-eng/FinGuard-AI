@@ -1,0 +1,556 @@
+
+{% extends "base.html" %}
+
+{% block title %}FinGuard AI | Transaction History{% endblock %}
+
+{% block page_title %}Transaction History{% endblock %}
+
+{% block content %}
+
+<h2 class="section-title">Transaction Records</h2>
+
+<p class="text-muted" style="margin-bottom: 25px;">
+    View, search and filter previously analyzed transactions.
+</p>
+
+<!-- Summary Cards -->
+
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <i class="fa-solid fa-database"></i>
+        <h2 id="historyTotal">--</h2>
+        <p>Total Records</p>
+    </div>
+
+    <div class="stat-card">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <h2 id="historyFraud" class="text-danger">--</h2>
+        <p>Predicted Fraud</p>
+    </div>
+
+    <div class="stat-card">
+        <i class="fa-solid fa-circle-check"></i>
+        <h2 id="historyLegitimate" class="text-success">--</h2>
+        <p>Predicted Legitimate</p>
+    </div>
+
+    <div class="stat-card">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2 id="historyCritical">--</h2>
+        <p>Critical Risk</p>
+    </div>
+
+</section>
+
+
+<!-- Search and Filters -->
+
+<section class="panel" style="margin-bottom: 25px;">
+
+    <h3>Search and Filter Transactions</h3>
+
+    <div class="form-grid">
+
+        <div class="form-group">
+
+            <label for="searchInput">
+                Search Transaction
+            </label>
+
+            <input type="text"
+                   id="searchInput"
+                   placeholder="Search by ID or amount">
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="statusFilter">
+                Transaction Status
+            </label>
+
+            <select id="statusFilter">
+
+                <option value="All">All Status</option>
+
+                <option value="Legitimate">
+                    Legitimate
+                </option>
+
+                <option value="Fraudulent">
+                    Fraudulent
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="riskFilter">
+                Risk Level
+            </label>
+
+            <select id="riskFilter">
+
+                <option value="All">All Risk Levels</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+    <div class="hero-buttons">
+
+        <button class="btn btn-secondary"
+                onclick="resetFilters()">
+
+            Clear Filters
+
+        </button>
+
+        <button class="btn btn-primary"
+                onclick="loadHistory()">
+
+            <i class="fa-solid fa-rotate"></i>
+            Refresh Records
+
+        </button>
+
+        <a href="/api/download-report"
+           class="btn btn-secondary">
+
+            <i class="fa-solid fa-download"></i>
+            Download Full CSV
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- Transaction Table -->
+
+<section class="panel">
+
+    <h3>Transaction History</h3>
+
+    <p id="recordCount"
+       class="text-muted"
+       style="margin-bottom: 15px;">
+        Loading records...
+    </p>
+
+    <p id="historyError"
+       class="text-danger">
+    </p>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Fraud Score</th>
+                    <th>Risk Score</th>
+                    <th>Risk Level</th>
+                    <th>Source</th>
+                    <th>Date & Time</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="historyTable">
+
+                <tr>
+
+                    <td colspan="8">
+                        Loading transactions...
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Pagination -->
+
+    <div class="hero-buttons">
+
+        <button id="previousPage"
+                class="btn btn-secondary"
+                onclick="changePage(-1)">
+
+            Previous
+
+        </button>
+
+        <span id="pageInfo"
+              style="align-self: center;">
+            Page 1
+        </span>
+
+        <button id="nextPage"
+                class="btn btn-secondary"
+                onclick="changePage(1)">
+
+            Next
+
+        </button>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+let allTransactions = [];
+
+let filteredTransactions = [];
+
+let currentPage = 1;
+
+const recordsPerPage = 10;
+
+
+// Load transaction history
+
+async function loadHistory() {
+
+    const errorBox =
+        document.getElementById("historyError");
+
+    errorBox.textContent = "";
+
+    try {
+
+        allTransactions =
+            await fetchAPI("/api/history");
+
+        updateSummary();
+
+        applyFilters();
+
+    } catch (error) {
+
+        errorBox.textContent =
+            "Unable to load transaction history.";
+
+        console.error(error);
+
+    }
+
+}
+
+
+// Update summary cards
+
+function updateSummary() {
+
+    document.getElementById(
+        "historyTotal"
+    ).textContent = formatNumber(
+        allTransactions.length
+    );
+
+    document.getElementById(
+        "historyFraud"
+    ).textContent = formatNumber(
+
+        allTransactions.filter(
+            item => item.status === "Fraudulent"
+        ).length
+
+    );
+
+    document.getElementById(
+        "historyLegitimate"
+    ).textContent = formatNumber(
+
+        allTransactions.filter(
+            item => item.status === "Legitimate"
+        ).length
+
+    );
+
+    document.getElementById(
+        "historyCritical"
+    ).textContent = formatNumber(
+
+        allTransactions.filter(
+            item => item.risk_level === "Critical"
+        ).length
+
+    );
+
+}
+
+
+// Apply search and filters
+
+function applyFilters() {
+
+    const search = document.getElementById(
+        "searchInput"
+    ).value.trim().toLowerCase();
+
+    const status = document.getElementById(
+        "statusFilter"
+    ).value;
+
+    const risk = document.getElementById(
+        "riskFilter"
+    ).value;
+
+    filteredTransactions =
+        allTransactions.filter(transaction => {
+
+            const matchesSearch =
+
+                String(transaction.id)
+                    .includes(search)
+
+                ||
+
+                String(transaction.transaction_amount)
+                    .includes(search);
+
+            const matchesStatus =
+
+                status === "All"
+
+                ||
+
+                transaction.status === status;
+
+            const matchesRisk =
+
+                risk === "All"
+
+                ||
+
+                transaction.risk_level === risk;
+
+            return matchesSearch
+                && matchesStatus
+                && matchesRisk;
+
+        });
+
+    currentPage = 1;
+
+    displayTransactions();
+
+}
+
+
+// Display transaction records
+
+function displayTransactions() {
+
+    const table =
+        document.getElementById("historyTable");
+
+    table.replaceChildren();
+
+    const total = filteredTransactions.length;
+
+    const start =
+        (currentPage - 1) * recordsPerPage;
+
+    const end =
+        start + recordsPerPage;
+
+    const records =
+        filteredTransactions.slice(start, end);
+
+    document.getElementById(
+        "recordCount"
+    ).textContent =
+
+        `Showing ${total === 0 ? 0 : start + 1}
+        - ${Math.min(end, total)}
+        of ${total} transactions`;
+
+    if (records.length === 0) {
+
+        const row = table.insertRow();
+
+        const cell = row.insertCell();
+
+        cell.colSpan = 8;
+
+        cell.textContent =
+            "No matching transactions found.";
+
+    }
+
+    records.forEach(transaction => {
+
+        const row = table.insertRow();
+
+        row.insertCell().textContent =
+            transaction.id;
+
+        row.insertCell().textContent =
+            formatAmount(
+                transaction.transaction_amount
+            );
+
+        row.insertCell().innerHTML =
+            statusBadge(transaction.status);
+
+        row.insertCell().textContent =
+            formatPercentage(
+                Number(transaction.fraud_score) * 100
+            );
+
+        row.insertCell().textContent =
+            Number(
+                transaction.risk_score
+            ).toFixed(2);
+
+        row.insertCell().innerHTML =
+            riskBadge(transaction.risk_level);
+
+        row.insertCell().textContent =
+            transaction.source;
+
+        row.insertCell().textContent =
+            new Date(
+                transaction.created_at
+            ).toLocaleString();
+
+    });
+
+    updatePagination();
+
+}
+
+
+// Update pagination
+
+function updatePagination() {
+
+    const totalPages = Math.max(
+
+        1,
+
+        Math.ceil(
+            filteredTransactions.length /
+            recordsPerPage
+        )
+
+    );
+
+    document.getElementById(
+        "pageInfo"
+    ).textContent =
+        `Page ${currentPage} of ${totalPages}`;
+
+    document.getElementById(
+        "previousPage"
+    ).disabled = currentPage <= 1;
+
+    document.getElementById(
+        "nextPage"
+    ).disabled = currentPage >= totalPages;
+
+}
+
+
+// Change page
+
+function changePage(direction) {
+
+    const totalPages = Math.max(
+
+        1,
+
+        Math.ceil(
+            filteredTransactions.length /
+            recordsPerPage
+        )
+
+    );
+
+    const newPage = currentPage + direction;
+
+    if (newPage >= 1 && newPage <= totalPages) {
+
+        currentPage = newPage;
+
+        displayTransactions();
+
+    }
+
+}
+
+
+// Reset filters
+
+function resetFilters() {
+
+    document.getElementById(
+        "searchInput"
+    ).value = "";
+
+    document.getElementById(
+        "statusFilter"
+    ).value = "All";
+
+    document.getElementById(
+        "riskFilter"
+    ).value = "All";
+
+    applyFilters();
+
+}
+
+
+// Event listeners
+
+document.getElementById(
+    "searchInput"
+).addEventListener("input", applyFilters);
+
+document.getElementById(
+    "statusFilter"
+).addEventListener("change", applyFilters);
+
+document.getElementById(
+    "riskFilter"
+).addEventListener("change", applyFilters);
+
+
+// Initialize page
+
+document.addEventListener(
+    "DOMContentLoaded",
+    loadHistory
+);
+
+</script>
+
+{% endblock %}

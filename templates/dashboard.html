@@ -1,0 +1,469 @@
+
+{% extends "base.html" %}
+
+{% block title %}FinGuard AI | Dashboard{% endblock %}
+
+{% block page_title %}Analytics Dashboard{% endblock %}
+
+{% block content %}
+
+<h2 class="section-title">Transaction Overview</h2>
+
+<p class="text-muted" style="margin-bottom: 20px;">
+    Monitor transaction predictions and financial risks.
+</p>
+
+<div id="dashboardError"
+     class="text-danger"
+     style="margin-bottom: 15px;">
+</div>
+
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <i class="fa-solid fa-credit-card"></i>
+        <h2 id="totalTransactions">--</h2>
+        <p>Total Transactions</p>
+    </div>
+
+    <div class="stat-card">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <h2 id="fraudTransactions"
+            class="text-danger">--</h2>
+        <p>Predicted Fraud</p>
+    </div>
+
+    <div class="stat-card">
+        <i class="fa-solid fa-circle-check"></i>
+        <h2 id="legitimateTransactions"
+            class="text-success">--</h2>
+        <p>Predicted Legitimate</p>
+    </div>
+
+    <div class="stat-card">
+        <i class="fa-solid fa-percent"></i>
+        <h2 id="fraudRate">--</h2>
+        <p>Predicted Fraud Rate</p>
+    </div>
+
+    <div class="stat-card">
+        <i class="fa-solid fa-wallet"></i>
+        <h2 id="totalAmount">--</h2>
+        <p>Total Transaction Amount</p>
+    </div>
+
+    <div class="stat-card">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2 id="fraudAmount">--</h2>
+        <p>Predicted Fraud Amount</p>
+    </div>
+
+    <div class="stat-card">
+        <i class="fa-solid fa-gauge-high"></i>
+        <h2 id="averageRisk">--</h2>
+        <p>Average Risk Score / 100</p>
+    </div>
+
+    <div class="stat-card">
+        <i class="fa-solid fa-bell"></i>
+        <h2 id="totalAlerts">--</h2>
+        <p>Suspicious Alerts</p>
+    </div>
+
+</section>
+
+<h2 class="section-title">Risk Analytics</h2>
+
+<section class="chart-grid">
+
+    <div class="chart-card">
+        <h3>Transaction Classification</h3>
+
+        <div class="chart-container">
+            <canvas id="transactionChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <h3>Risk Level Distribution</h3>
+
+        <div class="chart-container">
+            <canvas id="riskChart"></canvas>
+        </div>
+    </div>
+
+</section>
+
+<section class="panel">
+
+    <h3>
+        <i class="fa-solid fa-bell"></i>
+        Recent Suspicious Transactions
+    </h3>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Risk Score</th>
+                    <th>Risk Level</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody id="alertTable">
+
+                <tr>
+                    <td colspan="6">
+                        Loading transactions...
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+let transactionChart;
+let riskChart;
+
+
+// Load dashboard statistics
+async function loadDashboard() {
+
+    const errorBox =
+        document.getElementById("dashboardError");
+
+    try {
+
+        const [stats, risks, alerts] =
+            await Promise.all([
+                fetchAPI("/api/dashboard"),
+                fetchAPI("/api/risk-distribution"),
+                fetchAPI("/api/alerts")
+            ]);
+
+        document.getElementById(
+            "totalTransactions"
+        ).textContent =
+            formatNumber(stats.total_transactions);
+
+        document.getElementById(
+            "fraudTransactions"
+        ).textContent =
+            formatNumber(stats.fraud_transactions);
+
+        document.getElementById(
+            "legitimateTransactions"
+        ).textContent =
+            formatNumber(stats.legitimate_transactions);
+
+        document.getElementById(
+            "fraudRate"
+        ).textContent =
+            formatPercentage(stats.fraud_rate);
+
+        document.getElementById(
+            "totalAmount"
+        ).textContent =
+            formatAmount(stats.total_amount);
+
+        document.getElementById(
+            "fraudAmount"
+        ).textContent =
+            formatAmount(stats.fraud_amount);
+
+        document.getElementById(
+            "averageRisk"
+        ).textContent =
+            Number(stats.average_risk_score).toFixed(2);
+
+        document.getElementById(
+            "totalAlerts"
+        ).textContent =
+            formatNumber(alerts.length);
+
+        displayAlerts(alerts);
+
+        if (typeof Chart !== "undefined") {
+
+            createTransactionChart(stats);
+            createRiskChart(risks);
+
+            errorBox.textContent = "";
+
+        } else {
+
+            errorBox.textContent =
+                "Charts unavailable. Check internet connection.";
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        errorBox.textContent =
+            "Unable to load dashboard data.";
+
+    }
+
+}
+
+
+// Transaction classification chart
+function createTransactionChart(stats) {
+
+    const ctx = document.getElementById(
+        "transactionChart"
+    );
+
+    if (transactionChart) {
+        transactionChart.destroy();
+    }
+
+    transactionChart = new Chart(ctx, {
+
+        type: "doughnut",
+
+        data: {
+
+            labels: [
+                "Legitimate",
+                "Fraudulent"
+            ],
+
+            datasets: [{
+
+                data: [
+                    stats.legitimate_transactions,
+                    stats.fraud_transactions
+                ],
+
+                backgroundColor: [
+                    "#14b8a6",
+                    "#ef4444"
+                ],
+
+                borderWidth: 0
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            cutout: "70%",
+
+            plugins: {
+
+                legend: {
+                    position: "bottom"
+                }
+
+            }
+
+        }
+
+    });
+
+}
+
+
+// Risk distribution chart
+function createRiskChart(risks) {
+
+    const levels = [
+        "Low",
+        "Medium",
+        "High",
+        "Critical"
+    ];
+
+    const values = levels.map(level => {
+
+        const item = risks.find(
+            risk => risk.risk_level === level
+        );
+
+        return item ? Number(item.total) : 0;
+
+    });
+
+    if (riskChart) {
+        riskChart.destroy();
+    }
+
+    riskChart = new Chart(
+
+        document.getElementById("riskChart"),
+
+        {
+
+            type: "bar",
+
+            data: {
+
+                labels: levels,
+
+                datasets: [{
+
+                    label: "Transactions",
+
+                    data: values,
+
+                    backgroundColor: [
+                        "#22c55e",
+                        "#eab308",
+                        "#f97316",
+                        "#ef4444"
+                    ],
+
+                    borderRadius: 6
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+
+                }
+
+            }
+
+        }
+
+    );
+
+}
+
+
+// Display suspicious transactions
+function displayAlerts(alerts) {
+
+    const table =
+        document.getElementById("alertTable");
+
+    table.replaceChildren();
+
+    if (alerts.length === 0) {
+
+        const row = table.insertRow();
+
+        const cell = row.insertCell();
+
+        cell.colSpan = 6;
+
+        cell.textContent =
+            "No suspicious transactions found.";
+
+        return;
+
+    }
+
+    alerts.slice(0, 10).forEach(transaction => {
+
+        const row = table.insertRow();
+
+        const values = [
+
+            transaction.id,
+
+            formatAmount(
+                transaction.transaction_amount
+            ),
+
+            transaction.status,
+
+            Number(
+                transaction.risk_score
+            ).toFixed(2),
+
+            transaction.risk_level,
+
+            new Date(
+                transaction.created_at
+            ).toLocaleString()
+
+        ];
+
+        values.forEach((value, index) => {
+
+            const cell = row.insertCell();
+
+            if (index === 2) {
+
+                cell.innerHTML =
+                    statusBadge(value);
+
+            } else if (index === 4) {
+
+                cell.innerHTML =
+                    riskBadge(value);
+
+            } else {
+
+                cell.textContent = value;
+
+            }
+
+        });
+
+    });
+
+}
+
+
+// Initialize dashboard
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+
+        loadDashboard();
+
+        setInterval(loadDashboard, 30000);
+
+    }
+);
+
+</script>
+
+{% endblock %}

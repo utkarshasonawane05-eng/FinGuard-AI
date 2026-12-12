@@ -1,0 +1,57 @@
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dataset files
+data/raw/
+data/processed/
+
+# Trained machine learning models
+*.pkl
+*.joblib
+*.h5
+*.onnx
+
+# Generated reports
+reports/
+
+# Generated test datasets
+tests/samples/
+
+# Testing cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Log files
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak

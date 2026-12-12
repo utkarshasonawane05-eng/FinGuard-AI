@@ -1,0 +1,123 @@
+
+{% extends "base.html" %}
+
+{% block title %}FinGuard AI | Home{% endblock %}
+
+{% block page_title %}Overview{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <span class="tag">
+            AI-POWERED FINANCIAL SECURITY
+        </span>
+
+        <h1>
+            Intelligent Fraud Detection
+            <span>Powered by AI</span>
+        </h1>
+
+        <p>
+            Detect suspicious credit card transactions,
+            analyze financial risks and explore
+            machine learning insights through
+            an intelligent analytics platform.
+        </p>
+
+        <div class="hero-buttons">
+
+            <a href="{{ url_for('predict_page') }}"
+               class="btn btn-primary">
+                <i class="fa-solid fa-shield-halved"></i>
+                Detect Fraud
+            </a>
+
+            <a href="{{ url_for('dashboard') }}"
+               class="btn btn-secondary">
+                View Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="hero-icon">
+        <i class="fa-solid fa-shield-halved"></i>
+    </div>
+
+</section>
+
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <i class="fa-solid fa-database"></i>
+        <h2>284K+</h2>
+        <p>Original Dataset Transactions</p>
+    </div>
+
+    <div class="stat-card">
+        <i class="fa-solid fa-brain"></i>
+        <h2>3</h2>
+        <p>Machine Learning Models</p>
+    </div>
+
+    <div class="stat-card">
+        <i class="fa-solid fa-chart-simple"></i>
+        <h2>30</h2>
+        <p>Transaction Features</p>
+    </div>
+
+    <div class="stat-card">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2>AI</h2>
+        <p>Risk Classification</p>
+    </div>
+
+</section>
+
+<h2 class="section-title">Platform Features</h2>
+
+<section class="feature-grid">
+
+    <div class="feature-card">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <h3>Fraud Detection</h3>
+        <p>Classify transactions using trained machine learning models.</p>
+    </div>
+
+    <div class="feature-card">
+        <i class="fa-solid fa-chart-pie"></i>
+        <h3>Risk Analytics</h3>
+        <p>Analyze transaction risk scores and suspicious activity.</p>
+    </div>
+
+    <div class="feature-card">
+        <i class="fa-solid fa-file-csv"></i>
+        <h3>Bulk Prediction</h3>
+        <p>Upload CSV files to analyze multiple transactions.</p>
+    </div>
+
+    <div class="feature-card">
+        <i class="fa-solid fa-bell"></i>
+        <h3>Fraud Alerts</h3>
+        <p>Identify transactions flagged by the prediction model.</p>
+    </div>
+
+    <div class="feature-card">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <h3>Transaction History</h3>
+        <p>Access previously analyzed transactions.</p>
+    </div>
+
+    <div class="feature-card">
+        <i class="fa-solid fa-file-arrow-down"></i>
+        <h3>Analytics Reports</h3>
+        <p>Explore model performance and download reports.</p>
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,612 @@
+
+{% extends "base.html" %}
+
+{% block title %}FinGuard AI | Fraud Detection{% endblock %}
+
+{% block page_title %}Fraud Detection{% endblock %}
+
+{% block content %}
+
+<h2 class="section-title">Intelligent Transaction Analysis</h2>
+
+<p class="text-muted" style="margin-bottom: 25px;">
+    Analyze credit card transactions using machine learning.
+</p>
+
+<section class="form-card">
+
+    <h3>
+        <i class="fa-solid fa-credit-card"></i>
+        Single Transaction Prediction
+    </h3>
+
+    <div class="hero-buttons" style="margin-bottom: 25px;">
+
+        <button type="button"
+                class="btn btn-secondary"
+                onclick="loadSample()">
+            Load Demo Transaction
+        </button>
+
+        <button type="button"
+                class="btn btn-secondary"
+                onclick="resetForm()">
+            Clear Form
+        </button>
+
+    </div>
+
+    <form id="predictionForm">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="Time">Transaction Time</label>
+                <input type="number"
+                       id="Time"
+                       step="any"
+                       min="0"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="Amount">Transaction Amount</label>
+                <input type="number"
+                       id="Amount"
+                       step="any"
+                       min="0"
+                       required>
+            </div>
+
+        </div>
+
+        <h3>Transaction Features</h3>
+
+        <p class="text-muted" style="margin-bottom: 20px;">
+            Anonymized numerical features from the credit card dataset.
+        </p>
+
+        <div class="form-grid" id="featureInputs"></div>
+
+        <button type="submit"
+                class="btn btn-primary"
+                id="predictButton">
+
+            <i class="fa-solid fa-shield-halved"></i>
+            Analyze Transaction
+
+        </button>
+
+    </form>
+
+    <p id="predictionError"
+       class="text-danger"
+       style="margin-top: 15px;">
+    </p>
+
+</section>
+
+
+<!-- Prediction Result -->
+
+<section id="predictionResult"
+         class="result-card hidden">
+
+    <h3>Fraud Analysis Result</h3>
+
+    <div class="stats-grid"
+         style="margin-top: 20px;">
+
+        <div class="stat-card">
+            <p>Prediction Status</p>
+            <h2 id="resultStatus">--</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Model Fraud Score</p>
+            <h2 id="resultProbability">--</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Risk Score / 100</p>
+            <h2 id="resultRisk">--</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Risk Level</p>
+            <h2 id="resultLevel">--</h2>
+        </div>
+
+    </div>
+
+    <div id="resultAlert"
+         style="padding: 15px; border-radius: 8px;">
+    </div>
+
+    <p id="transactionID"
+       class="text-muted"
+       style="margin-top: 15px;">
+    </p>
+
+</section>
+
+
+<!-- Bulk Prediction -->
+
+<section class="form-card" style="margin-top: 30px;">
+
+    <h3>
+        <i class="fa-solid fa-file-csv"></i>
+        Bulk Transaction Prediction
+    </h3>
+
+    <p class="text-muted">
+        Upload a CSV file containing Time, Amount and V1–V28.
+        Maximum 1000 transactions and 5 MB.
+    </p>
+
+    <form id="bulkForm">
+
+        <div class="upload-area">
+
+            <i class="fa-solid fa-cloud-arrow-up"
+               style="font-size: 40px; color: #14b8a6;">
+            </i>
+
+            <p style="margin: 15px 0;">
+                Select your transaction CSV file
+            </p>
+
+            <input type="file"
+                   id="csvFile"
+                   accept=".csv"
+                   required>
+
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary"
+                id="bulkButton">
+
+            Analyze CSV File
+
+        </button>
+
+    </form>
+
+    <p id="bulkError"
+       class="text-danger"
+       style="margin-top: 15px;">
+    </p>
+
+</section>
+
+
+<!-- Bulk Results -->
+
+<section id="bulkResult"
+         class="result-card hidden">
+
+    <h3>Bulk Prediction Results</h3>
+
+    <div class="stats-grid"
+         style="margin-top: 20px;">
+
+        <div class="stat-card">
+            <h2 id="bulkTotal">0</h2>
+            <p>Total Transactions</p>
+        </div>
+
+        <div class="stat-card">
+            <h2 id="bulkFraud"
+                class="text-danger">0</h2>
+            <p>Predicted Fraud</p>
+        </div>
+
+        <div class="stat-card">
+            <h2 id="bulkLegitimate"
+                class="text-success">0</h2>
+            <p>Predicted Legitimate</p>
+        </div>
+
+    </div>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Risk Score</th>
+                    <th>Risk Level</th>
+                </tr>
+            </thead>
+
+            <tbody id="bulkTable"></tbody>
+
+        </table>
+
+    </div>
+
+    <a href="/api/download-report"
+       class="btn btn-secondary"
+       style="margin-top: 20px;">
+
+        Download Transaction History Report
+
+    </a>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+// Generate V1 to V28 input fields
+
+const featureContainer =
+    document.getElementById("featureInputs");
+
+for (let i = 1; i <= 28; i++) {
+
+    const group = document.createElement("div");
+
+    group.className = "form-group";
+
+    group.innerHTML = `
+        <label for="V${i}">V${i}</label>
+        <input type="number"
+               id="V${i}"
+               step="any"
+               required>
+    `;
+
+    featureContainer.appendChild(group);
+
+}
+
+
+// Load demonstration transaction
+
+function loadSample() {
+
+    document.getElementById("Time").value = 0;
+
+    document.getElementById("Amount").value = 149.62;
+
+    const sample = [
+        -1.359807, -0.072781, 2.536347,
+        1.378155, -0.338321, 0.462388,
+        0.239599, 0.098698, 0.363787,
+        0.090794, -0.551600, -0.617801,
+        -0.991390, -0.311169, 1.468177,
+        -0.470401, 0.207971, 0.025791,
+        0.403993, 0.251412, -0.018307,
+        0.277838, -0.110474, 0.066928,
+        0.128539, -0.189115, 0.133558,
+        -0.021053
+    ];
+
+    sample.forEach((value, index) => {
+
+        document.getElementById(
+            "V" + (index + 1)
+        ).value = value;
+
+    });
+
+    document.getElementById(
+        "predictionError"
+    ).textContent = "";
+
+}
+
+
+// Clear prediction form
+
+function resetForm() {
+
+    document.getElementById(
+        "predictionForm"
+    ).reset();
+
+    document.getElementById(
+        "predictionResult"
+    ).classList.add("hidden");
+
+    document.getElementById(
+        "predictionError"
+    ).textContent = "";
+
+}
+
+
+// Single transaction prediction
+
+document.getElementById(
+    "predictionForm"
+).addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const button =
+        document.getElementById("predictButton");
+
+    const errorBox =
+        document.getElementById("predictionError");
+
+    button.disabled = true;
+
+    button.textContent = "Analyzing...";
+
+    errorBox.textContent = "";
+
+    document.getElementById(
+        "predictionResult"
+    ).classList.add("hidden");
+
+    try {
+
+        const transaction = {
+
+            Time: Number(
+                document.getElementById("Time").value
+            ),
+
+            Amount: Number(
+                document.getElementById("Amount").value
+            )
+
+        };
+
+        for (let i = 1; i <= 28; i++) {
+
+            transaction["V" + i] = Number(
+
+                document.getElementById(
+                    "V" + i
+                ).value
+
+            );
+
+        }
+
+        const result = await fetchAPI(
+            "/api/predict",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(transaction)
+            }
+        );
+
+        displayPrediction(result);
+
+    } catch (error) {
+
+        errorBox.textContent = error.message;
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = "Analyze Transaction";
+
+    }
+
+});
+
+
+// Display prediction result
+
+function displayPrediction(result) {
+
+    document.getElementById(
+        "predictionResult"
+    ).classList.remove("hidden");
+
+    document.getElementById(
+        "resultStatus"
+    ).innerHTML = statusBadge(result.status);
+
+    document.getElementById(
+        "resultProbability"
+    ).textContent = formatPercentage(
+        result.fraud_score * 100
+    );
+
+    document.getElementById(
+        "resultRisk"
+    ).textContent = Number(
+        result.risk_score
+    ).toFixed(2);
+
+    document.getElementById(
+        "resultLevel"
+    ).innerHTML = riskBadge(result.risk_level);
+
+    const alertBox =
+        document.getElementById("resultAlert");
+
+    if (result.alert) {
+
+        alertBox.className = "fraudulent";
+
+        alertBox.textContent =
+            "WARNING: Transaction flagged as potentially fraudulent.";
+
+    } else {
+
+        alertBox.className = "legitimate";
+
+        alertBox.textContent =
+            "Transaction classified as legitimate by the model.";
+
+    }
+
+    document.getElementById(
+        "transactionID"
+    ).textContent =
+        "Saved Transaction ID: " + result.transaction_id;
+
+    document.getElementById(
+        "predictionResult"
+    ).scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+
+// Bulk CSV prediction
+
+document.getElementById(
+    "bulkForm"
+).addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const button =
+        document.getElementById("bulkButton");
+
+    const errorBox =
+        document.getElementById("bulkError");
+
+    const file =
+        document.getElementById("csvFile").files[0];
+
+    errorBox.textContent = "";
+
+    document.getElementById(
+        "bulkResult"
+    ).classList.add("hidden");
+
+    if (!file) {
+
+        errorBox.textContent =
+            "Please select a CSV file.";
+
+        return;
+
+    }
+
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+
+        errorBox.textContent =
+            "Only CSV files are allowed.";
+
+        return;
+
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+
+        errorBox.textContent =
+            "File size exceeds 5 MB.";
+
+        return;
+
+    }
+
+    button.disabled = true;
+
+    button.textContent = "Analyzing transactions...";
+
+    try {
+
+        const formData = new FormData();
+
+        formData.append("file", file);
+
+        const result = await fetchAPI(
+            "/api/bulk-predict",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        displayBulkResults(result);
+
+    } catch (error) {
+
+        errorBox.textContent = error.message;
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = "Analyze CSV File";
+
+    }
+
+});
+
+
+// Display bulk results
+
+function displayBulkResults(data) {
+
+    document.getElementById(
+        "bulkResult"
+    ).classList.remove("hidden");
+
+    document.getElementById(
+        "bulkTotal"
+    ).textContent = data.total_transactions;
+
+    document.getElementById(
+        "bulkFraud"
+    ).textContent = data.fraud_transactions;
+
+    document.getElementById(
+        "bulkLegitimate"
+    ).textContent = data.legitimate_transactions;
+
+    const table =
+        document.getElementById("bulkTable");
+
+    table.replaceChildren();
+
+    data.results.forEach(result => {
+
+        const row = table.insertRow();
+
+        row.insertCell().textContent =
+            result.transaction_id;
+
+        row.insertCell().textContent =
+            formatAmount(result.amount);
+
+        row.insertCell().innerHTML =
+            statusBadge(result.status);
+
+        row.insertCell().textContent =
+            Number(result.risk_score).toFixed(2);
+
+        row.insertCell().innerHTML =
+            riskBadge(result.risk_level);
+
+    });
+
+    document.getElementById(
+        "bulkResult"
+    ).scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}FinGuard AI{% endblock %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <i class="fa-solid fa-shield-halved"></i>
+
+            <div>
+                <h2>FinGuard<span> AI</span></h2>
+                <small>Intelligent Fraud Analytics</small>
+            </div>
+        </div>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav>
+
+            <a href="{{ url_for('home') }}"
+               class="{{ 'active' if request.endpoint == 'home' else '' }}">
+                <i class="fa-solid fa-house"></i>
+                Home
+            </a>
+
+            <a href="{{ url_for('dashboard') }}"
+               class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">
+                <i class="fa-solid fa-chart-line"></i>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('predict_page') }}"
+               class="{{ 'active' if request.endpoint == 'predict_page' else '' }}">
+                <i class="fa-solid fa-shield-halved"></i>
+                Fraud Detection
+            </a>
+
+            <a href="{{ url_for('history') }}"
+               class="{{ 'active' if request.endpoint == 'history' else '' }}">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Transaction History
+            </a>
+
+            <a href="{{ url_for('reports') }}"
+               class="{{ 'active' if request.endpoint == 'reports' else '' }}">
+                <i class="fa-solid fa-file-chart-column"></i>
+                Reports
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>FinGuard AI v1.0</p>
+            <small>Machine Learning Project</small>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h3>
+                    {% block page_title %}
+                    FinGuard AI
+                    {% endblock %}
+                </h3>
+
+                <small>
+                    Credit Card Fraud Detection System
+                </small>
+            </div>
+
+            <div class="system-status" id="systemStatus">
+                Checking system...
+            </div>
+
+        </header>
+
+        <section class="page-content">
+            {% block content %}{% endblock %}
+        </section>
+
+        <footer class="footer">
+            FinGuard AI | Developed by Utkarsha Sonawane
+        </footer>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>
